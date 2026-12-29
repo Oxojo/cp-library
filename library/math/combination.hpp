@@ -1,56 +1,57 @@
 #pragma once
 
-#include "./modula.hpp"
+#include "./modint.hpp"
 
-// Binomial coefficients modulo a prime (mod must be prime).
-//
-//   Combination comb(200000);            // mod = 998244353
-//   Combination comb2(200000, 1000000007);
-//   cout << comb.C(n, k) << "\n";
-//
-// All arguments must satisfy 0 <= n <= the value passed to the constructor
-// (and n < mod for the factorial precomputation to be valid).
-/// @brief Binomial coefficients
+/// @brief Binomial coefficients modulo a prime
+///
+/// Mint is a modint type such as mint (= modint<998244353>) or
+/// modint<1000000007>.  All values are returned as Mint.
+///
+///   Combination comb(200000);                       // mint
+///   Combination<modint<1000000007>> comb2(200000);  // mod 1e9+7
+///   Mint x = comb.C(n, k);
+///
+/// All arguments must satisfy 0 <= n <= the value passed to the constructor
+/// (and n < mod for the factorial precomputation to be valid).
+template <class Mint = mint>
 struct Combination {
     int n;
-    ll mod;
-    vector<ll> fact_, ifact_;
+    vector<Mint> fact_, ifact_;
 
-    explicit Combination(int n_, ll mod_ = 998244353) : n(n_), mod(mod_) {
-        fact_.assign(n + 1, 1);
-        ifact_.assign(n + 1, 1);
-        for (int i = 1; i <= n; i++) fact_[i] = modmul(fact_[i - 1], i, mod);
-        ifact_[n] = modinv(fact_[n], mod);
-        for (int i = n; i >= 1; i--) ifact_[i - 1] = modmul(ifact_[i], i, mod);
+    explicit Combination(int n_) : n(n_), fact_(n + 1), ifact_(n + 1) {
+        fact_[0] = Mint(1);
+        for (int i = 1; i <= n; i++) fact_[i] = fact_[i - 1] * Mint(i);
+        ifact_[n] = fact_[n].inv();
+        for (int i = n; i >= 1; i--) ifact_[i - 1] = ifact_[i] * Mint(i);
     }
 
-    ll fact(int k) const {
+    Mint fact(int k) const {
         assert(0 <= k && k <= n);
         return fact_[k];
     }
-    ll ifact(int k) const {
+    Mint ifact(int k) const {
         assert(0 <= k && k <= n);
         return ifact_[k];
     }
 
     // nCk
-    ll C(int n_, int k) const {
-        if (k < 0 || n_ < k) return 0;
+    Mint C(int n_, int k) const {
+        if (k < 0 || n_ < k) return Mint(0);
         assert(0 <= n_ && n_ <= n);
-        return modmul(modmul(fact_[n_], ifact_[k], mod), ifact_[n_ - k], mod);
+        return fact_[n_] * ifact_[k] * ifact_[n_ - k];
     }
 
     // nPk
-    ll P(int n_, int k) const {
-        if (k < 0 || n_ < k) return 0;
+    Mint P(int n_, int k) const {
+        if (k < 0 || n_ < k) return Mint(0);
         assert(0 <= n_ && n_ <= n);
-        return modmul(fact_[n_], ifact_[n_ - k], mod);
+        return fact_[n_] * ifact_[n_ - k];
     }
 
     // nHk = (n + k - 1)Ck
-    ll H(int n_, int k) const {
-        if (n_ == 0 && k == 0) return 1 % mod;
-        if (n_ <= 0 || k < 0) return 0;
+    Mint H(int n_, int k) const {
+        if (n_ == 0 && k == 0) return Mint(1);
+        if (n_ <= 0 || k < 0) return Mint(0);
         return C(n_ + k - 1, k);
     }
 };
