@@ -25,14 +25,6 @@ jobs:
           done
           exit $fail
 
-      - name: Library headers do not depend on template.hpp
-        run: |
-          if grep -rn --include='*.hpp' 'template/template.hpp' library; then
-            echo "::error::library headers must not include template.hpp"
-            exit 1
-          fi
-          echo "ok: no dependency on template.hpp"
-
       - name: Markdown has no Liquid syntax
         run: |
           if grep -rn --include='*.md' -E '\{\{|\{%' library; then

@@ -1,21 +1,15 @@
 // competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/convolution_mod
 
-#include "../../library/template/template.hpp"
-#include "../../library/math/modula.hpp"
 #include "../../library/fps/fps.hpp"
 
-void solve() {
-    ll n, m; cin >> n >> m;
-    FPS<ll> a(n), b(m);
-    cin >> a; cin >> b;
-    auto c = a * b;
-    cout << c << endl;
-}
 int main() {
-	ios::sync_with_stdio(false);
-	cin.tie(nullptr);
-	cout << fixed << setprecision(12);
-	ll T = 1;
-	// cin >> T;
-	while (T--) solve();
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    FPS<long long> a(n), b(m);
+    for (auto& x : a) cin >> x;
+    for (auto& x : b) cin >> x;
+    auto c = a * b;
+    for (int i = 0; i < (int)c.size(); i++) cout << c[i] << " \n"[i + 1 == (int)c.size()];
 }
